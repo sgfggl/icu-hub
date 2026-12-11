@@ -34,5 +34,14 @@
     "category": "监测评估",
     "accent": "#f59e0b",
     "badge": "CCUS"
+  },
+  {
+    "id": "icu-abg",
+    "name": "血气分析助手",
+    "subtitle": "呼吸衰竭与酸碱平衡六步法判读",
+    "url": "https://abg-analyzer-pwa.pages.dev/",
+    "category": "监测评估",
+    "accent": "#0284c7",
+    "badge": "ABG"
   }
 ]

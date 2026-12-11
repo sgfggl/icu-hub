@@ -7,6 +7,7 @@
 - **儿科抗生素**：https://peds-abx-pwa.pages.dev/
 - **ICU-CRRT**：https://crrt-pwa.pages.dev/
 - **ICU 床旁超声**：https://icu-ccus-pocket.pages.dev/
+- **血气分析助手**：https://abg-analyzer-pwa.pages.dev/
 
 ## 如何新增工具
 编辑 `apps.json`，按如下格式追加一条记录即可：
