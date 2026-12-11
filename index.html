@@ -49,6 +49,12 @@
       padding: env(safe-area-inset-top, 16px) 16px 40px;
     }
 
+    body.is-dragging {
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     .container {
       max-width: 820px;
       margin: 0 auto;
@@ -57,7 +63,7 @@
 
     header {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 18px;
@@ -75,11 +81,6 @@
       margin-top: 4px;
     }
 
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
     button {
       font-family: inherit;
       cursor: pointer;
@@ -89,31 +90,6 @@
 
     button:active {
       transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .btn-primary {
-        color: #0f172a;
-      }
-    }
-
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 500;
     }
 
     .toolbar {
@@ -191,12 +167,34 @@
       text-decoration: none;
       color: inherit;
       box-shadow: var(--shadow);
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .card:hover {
       transform: translateY(-2px);
       border-color: #38bdf8;
+    }
+
+    .card.drag-placeholder {
+      opacity: 0.28;
+      border: 2px dashed #38bdf8;
+      box-shadow: none;
+      transform: scale(0.98);
+    }
+
+    .card-ghost {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      margin: 0;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      border-color: #38bdf8;
+      transform: scale(1.04);
+      opacity: 0.96;
+      transition: none;
     }
 
     .card-top {
@@ -257,90 +255,11 @@
       max-width: 78%;
     }
 
-    .delete-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #ef4444;
-      color: #ffffff;
-      font-size: 14px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    body.manage-mode .delete-btn {
-      display: inline-flex;
-    }
-
     .empty {
       text-align: center;
       padding: 48px 16px;
       color: var(--muted);
       font-size: 14px;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 20px;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal h2 {
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
     }
 
     .footer-bar {
@@ -354,16 +273,36 @@
       color: var(--muted);
     }
 
-    .footer-links {
-      display: flex;
-      gap: 10px;
-    }
-
     .link-btn {
       background: none;
       color: var(--muted);
       font-size: 12px;
       text-decoration: underline;
+    }
+
+    .link-btn:hover {
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
@@ -372,11 +311,7 @@
     <header>
       <div class="title-group">
         <h1>ICU 临床工具箱</h1>
-        <p id="subtitleText">点击卡片直接跳转 · 支持随时添加新工具</p>
-      </div>
-      <div class="header-actions">
-        <button class="btn-ghost" id="manageBtn" type="button">管理</button>
-        <button class="btn-primary" id="addBtn" type="button">+ 添加</button>
+        <p>点击卡片直接跳转 · 长按模块可拖动排序（仅本机生效）</p>
       </div>
     </header>
 
@@ -399,45 +334,13 @@
         <input type="checkbox" id="newTabToggle" />
         在新标签页打开
       </label>
-      <div class="footer-links">
-        <button class="link-btn" id="exportBtn" type="button">复制 JSON 配置</button>
-        <button class="link-btn" id="resetBtn" type="button">恢复默认列表</button>
-      </div>
+      <button class="link-btn" id="resetOrderBtn" type="button" style="display:none;">
+        恢复默认排序
+      </button>
     </div>
   </div>
 
-  <!-- Add Tool Modal -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <h2>添加新工具</h2>
-      <form id="addForm">
-        <div class="field">
-          <label for="toolName">名称 *</label>
-          <input id="toolName" required placeholder="例如：ICU 镇痛镇静" />
-        </div>
-        <div class="field">
-          <label for="toolUrl">链接 *</label>
-          <input id="toolUrl" type="url" required placeholder="https://example.pages.dev/" />
-        </div>
-        <div class="field">
-          <label for="toolSub">简介（选填）</label>
-          <input id="toolSub" placeholder="一句话说明用途" />
-        </div>
-        <div class="field">
-          <label for="toolCat">分类（选填）</label>
-          <input id="toolCat" placeholder="例如：抗感染 / 器官支持 / 监测评估" />
-        </div>
-        <div class="field">
-          <label for="toolBadge">徽章短字（选填）</label>
-          <input id="toolBadge" maxlength="6" placeholder="例如：SED" />
-        </div>
-        <div class="modal-actions">
-          <button class="btn-ghost" id="cancelModalBtn" type="button">取消</button>
-          <button class="btn-primary" type="submit">保存</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
   <script>
     const FALLBACK_APPS = [
@@ -479,28 +382,44 @@
       }
     ];
 
-    const STORAGE_KEY = "icu_tools_hub_apps_v1";
+    const ORDER_STORAGE_KEY = "icu_tools_hub_order_v1";
     const PREF_NEWTAB_KEY = "icu_tools_hub_newtab_v1";
-    const PALETTE = ["#0ea5e9", "#10b981", "#6366f1", "#f59e0b", "#ec4899", "#14b8a6", "#8b5cf6"];
+    const LONG_PRESS_MS = 320;
+    const MOVE_CANCEL_PX = 8;
 
-    let defaultApps = [...FALLBACK_APPS];
+    let remoteApps = [...FALLBACK_APPS];
     let apps = [];
     let activeCategory = "全部";
     let searchQuery = "";
-    let manageMode = false;
+    let toastTimer = null;
+
+    // Drag state
+    let pressTimer = null;
+    let draggingId = null;
+    let ghostEl = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let startX = 0;
+    let startY = 0;
+    let orderChangedDuringDrag = false;
+    let suppressClickUntil = 0;
 
     const appGrid = document.getElementById("appGrid");
     const emptyState = document.getElementById("emptyState");
     const categoryChips = document.getElementById("categoryChips");
     const searchInput = document.getElementById("searchInput");
     const newTabToggle = document.getElementById("newTabToggle");
-    const manageBtn = document.getElementById("manageBtn");
-    const addBtn = document.getElementById("addBtn");
-    const modalBackdrop = document.getElementById("modalBackdrop");
-    const cancelModalBtn = document.getElementById("cancelModalBtn");
-    const addForm = document.getElementById("addForm");
-    const exportBtn = document.getElementById("exportBtn");
-    const resetBtn = document.getElementById("resetBtn");
+    const resetOrderBtn = document.getElementById("resetOrderBtn");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 1800);
+    }
 
     newTabToggle.checked = localStorage.getItem(PREF_NEWTAB_KEY) === "1";
     newTabToggle.addEventListener("change", () => {
@@ -508,21 +427,41 @@
       render();
     });
 
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+    function loadSavedOrder() {
+      try {
+        const raw = localStorage.getItem(ORDER_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
     }
 
-    function mergeApps(remoteList, localList) {
-      if (!localList) return [...remoteList];
-      const map = new Map();
-      localList.forEach(item => map.set(item.url, item));
-      // Add any newly deployed items from apps.json that aren't in local storage yet
-      remoteList.forEach(item => {
-        if (!map.has(item.url)) {
-          map.set(item.url, item);
+    function saveOrder() {
+      const ids = apps.map(a => a.id);
+      localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(ids));
+      updateResetButton();
+    }
+
+    function updateResetButton() {
+      const saved = loadSavedOrder();
+      resetOrderBtn.style.display = saved ? "inline-block" : "none";
+    }
+
+    function applySavedOrder(list) {
+      const saved = loadSavedOrder();
+      if (!saved) return [...list];
+      const byId = new Map(list.map(item => [item.id, item]));
+      const ordered = [];
+      saved.forEach(id => {
+        if (byId.has(id)) {
+          ordered.push(byId.get(id));
+          byId.delete(id);
         }
       });
-      return Array.from(map.values());
+      // Append any newly added tools from apps.json
+      byId.forEach(item => ordered.push(item));
+      return ordered;
     }
 
     async function init() {
@@ -531,20 +470,15 @@
         if (res.ok) {
           const parsed = await res.json();
           if (Array.isArray(parsed) && parsed.length > 0) {
-            defaultApps = parsed;
+            remoteApps = parsed;
           }
         }
       } catch (_) {
         // Fallback when opened directly via file://
       }
 
-      let saved = null;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) saved = JSON.parse(raw);
-      } catch (_) {}
-
-      apps = mergeApps(defaultApps, saved);
+      apps = applySavedOrder(remoteApps);
+      updateResetButton();
       render();
     }
 
@@ -598,30 +532,29 @@
 
       filtered.forEach(app => {
         const card = document.createElement("a");
-        card.className = "card";
+        card.className = "card" + (draggingId === app.id ? " drag-placeholder" : "");
         card.href = app.url;
+        card.draggable = false;
+        card.dataset.id = app.id;
         if (openNewTab) {
           card.target = "_blank";
           card.rel = "noopener noreferrer";
         }
-        card.onclick = e => {
-          if (manageMode) {
+
+        card.addEventListener("click", e => {
+          if (Date.now() < suppressClickUntil || draggingId) {
             e.preventDefault();
           }
-        };
+        });
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "delete-btn";
-        delBtn.textContent = "×";
-        delBtn.title = "删除";
-        delBtn.onclick = e => {
-          e.preventDefault();
-          e.stopPropagation();
-          apps = apps.filter(item => item.id !== app.id);
-          saveLocal();
-          render();
-        };
+        card.addEventListener("contextmenu", e => {
+          // Prevent long-press context menu on mobile while still allowing normal click
+          if (pressTimer || draggingId) {
+            e.preventDefault();
+          }
+        });
+
+        card.addEventListener("pointerdown", e => onCardPointerDown(e, card, app.id));
 
         const top = document.createElement("div");
         top.className = "card-top";
@@ -659,7 +592,6 @@
         footer.appendChild(urlText);
         footer.appendChild(arrow);
 
-        card.appendChild(delBtn);
         card.appendChild(top);
         card.appendChild(title);
         card.appendChild(sub);
@@ -669,74 +601,130 @@
       });
     }
 
+    function onCardPointerDown(e, card, id) {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      cancelPendingPress();
+
+      startX = e.clientX;
+      startY = e.clientY;
+
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        startDragging(card, id, startX, startY);
+      }, LONG_PRESS_MS);
+    }
+
+    function cancelPendingPress() {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    }
+
+    function startDragging(card, id, clientX, clientY) {
+      draggingId = id;
+      orderChangedDuringDrag = false;
+      suppressClickUntil = Date.now() + 500;
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(18); } catch (_) {}
+      }
+
+      const rect = card.getBoundingClientRect();
+      dragOffsetX = clientX - rect.left;
+      dragOffsetY = clientY - rect.top;
+
+      ghostEl = card.cloneNode(true);
+      ghostEl.classList.remove("drag-placeholder");
+      ghostEl.classList.add("card-ghost");
+      ghostEl.style.width = rect.width + "px";
+      ghostEl.style.height = rect.height + "px";
+      ghostEl.style.left = rect.left + "px";
+      ghostEl.style.top = rect.top + "px";
+      document.body.appendChild(ghostEl);
+
+      card.classList.add("drag-placeholder");
+      document.body.classList.add("is-dragging");
+    }
+
+    function moveGhost(clientX, clientY) {
+      if (!ghostEl) return;
+      ghostEl.style.left = (clientX - dragOffsetX) + "px";
+      ghostEl.style.top = (clientY - dragOffsetY) + "px";
+
+      const targetEl = document.elementFromPoint(clientX, clientY);
+      const targetCard = targetEl ? targetEl.closest(".card") : null;
+      if (!targetCard) return;
+
+      const targetId = targetCard.dataset.id;
+      if (!targetId || targetId === draggingId) return;
+
+      const fromIdx = apps.findIndex(a => a.id === draggingId);
+      const toIdx = apps.findIndex(a => a.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = apps.splice(fromIdx, 1);
+      apps.splice(toIdx, 0, moved);
+      orderChangedDuringDrag = true;
+      render();
+    }
+
+    function endDragging() {
+      cancelPendingPress();
+      if (!draggingId) return;
+
+      if (ghostEl) {
+        ghostEl.remove();
+        ghostEl = null;
+      }
+
+      const changed = orderChangedDuringDrag;
+      draggingId = null;
+      orderChangedDuringDrag = false;
+      suppressClickUntil = Date.now() + 350;
+      document.body.classList.remove("is-dragging");
+
+      if (changed) {
+        saveOrder();
+        showToast("已保存自定义排序");
+      }
+      render();
+    }
+
+    window.addEventListener("pointermove", e => {
+      if (pressTimer) {
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+        if (dx > MOVE_CANCEL_PX || dy > MOVE_CANCEL_PX) {
+          cancelPendingPress();
+        }
+      }
+      if (draggingId) {
+        moveGhost(e.clientX, e.clientY);
+      }
+    });
+
+    // Prevent page scroll on mobile touchscreens while dragging
+    window.addEventListener("touchmove", e => {
+      if (draggingId) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener("pointerup", endDragging);
+    window.addEventListener("pointercancel", endDragging);
+
     searchInput.addEventListener("input", e => {
       searchQuery = e.target.value;
       render();
     });
 
-    manageBtn.addEventListener("click", () => {
-      manageMode = !manageMode;
-      document.body.classList.toggle("manage-mode", manageMode);
-      manageBtn.textContent = manageMode ? "完成" : "管理";
-    });
-
-    addBtn.addEventListener("click", () => {
-      modalBackdrop.classList.add("open");
-      document.getElementById("toolName").focus();
-    });
-
-    function closeModal() {
-      modalBackdrop.classList.remove("open");
-      addForm.reset();
-    }
-
-    cancelModalBtn.addEventListener("click", closeModal);
-    modalBackdrop.addEventListener("click", e => {
-      if (e.target === modalBackdrop) closeModal();
-    });
-
-    addForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("toolName").value.trim();
-      const url = document.getElementById("toolUrl").value.trim();
-      const subtitle = document.getElementById("toolSub").value.trim();
-      const category = document.getElementById("toolCat").value.trim() || "其他";
-      const badge = document.getElementById("toolBadge").value.trim() || name.slice(0, 4).toUpperCase();
-
-      if (!name || !url) return;
-
-      const accent = PALETTE[apps.length % PALETTE.length];
-      apps.push({
-        id: "app-" + Date.now(),
-        name,
-        subtitle: subtitle || "点击进入工具页面",
-        url,
-        category,
-        accent,
-        badge
-      });
-
-      saveLocal();
+    resetOrderBtn.addEventListener("click", () => {
+      localStorage.removeItem(ORDER_STORAGE_KEY);
+      apps = [...remoteApps];
+      updateResetButton();
       render();
-      closeModal();
-    });
-
-    exportBtn.addEventListener("click", async () => {
-      const json = JSON.stringify(apps, null, 2);
-      try {
-        await navigator.clipboard.writeText(json);
-        alert("已复制 JSON 配置！可直接粘贴到 apps.json 中同步到所有设备。");
-      } catch (_) {
-        prompt("请手动复制以下 JSON 配置：", json);
-      }
-    });
-
-    resetBtn.addEventListener("click", () => {
-      if (confirm("确定恢复为默认工具列表吗？本机手动添加的条目会被清除。")) {
-        localStorage.removeItem(STORAGE_KEY);
-        apps = [...defaultApps];
-        render();
-      }
+      showToast("已恢复默认排序");
     });
 
     init();
