@@ -1,0 +1,38 @@
+[
+  {
+    "id": "icu-abx",
+    "name": "ICU 抗生素",
+    "subtitle": "成人重症抗感染用药参考",
+    "url": "https://icu-abx-pwa.pages.dev/",
+    "category": "抗感染",
+    "accent": "#0ea5e9",
+    "badge": "ABX"
+  },
+  {
+    "id": "peds-abx",
+    "name": "儿科抗生素",
+    "subtitle": "儿童抗感染剂量与方案查询",
+    "url": "https://peds-abx-pwa.pages.dev/",
+    "category": "抗感染",
+    "accent": "#10b981",
+    "badge": "PEDS"
+  },
+  {
+    "id": "icu-crrt",
+    "name": "ICU-CRRT",
+    "subtitle": "连续性肾脏替代治疗参数工具",
+    "url": "https://crrt-pwa.pages.dev/",
+    "category": "器官支持",
+    "accent": "#6366f1",
+    "badge": "CRRT"
+  },
+  {
+    "id": "icu-ccus",
+    "name": "ICU 床旁超声",
+    "subtitle": "重症床旁超声速查手册",
+    "url": "https://icu-ccus-pocket.pages.dev/",
+    "category": "监测评估",
+    "accent": "#f59e0b",
+    "badge": "CCUS"
+  }
+]

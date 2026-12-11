@@ -1,0 +1,17 @@
+{
+  "name": "ICU 临床工具箱",
+  "short_name": "ICU工具箱",
+  "description": "重症医学常用网页工具聚合入口",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
