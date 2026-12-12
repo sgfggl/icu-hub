@@ -43,5 +43,14 @@
     "category": "监测评估",
     "accent": "#0284c7",
     "badge": "ABG"
+  },
+  {
+    "id": "icu-protocols",
+    "name": "ICU 危重症规范",
+    "subtitle": "危重症处理流程、常用药微泵与操作 SOP",
+    "url": "https://icu-protocols-pwa.pages.dev/",
+    "category": "危重症规范",
+    "accent": "#e11d48",
+    "badge": "SOP"
   }
 ]
